@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../data/api";
 
 const NAV_ITEMS = [
   { label: "Dashboard", path: "/dashboard" },
@@ -181,21 +182,65 @@ const ListCard = ({ titulo, items, onEliminar }) => (
 );
 
 export default function Catalogo() {
-  const navigate = useNavigate();
-  const [categorias, setCategorias] = useState(CATEGORIAS_INICIALES);
-  const [proveedores, setProveedores] = useState(PROVEEDORES_INICIALES);
+ const navigate = useNavigate();
+ const [categorias, setCategorias] = useState([]);
+ const [proveedores, setProveedores] = useState([]);
+ const [loading, setLoading] = useState(true);
+ const [totalProductos, setTotalProductos] = useState(0);
+  
+ const [error, setError] = useState(null);
 
-  const eliminarCategoria = (categoria) => {
-    const confirmar = window.confirm(`¿Eliminar la categoría "${categoria.nombre}"?`);
-    if (!confirmar) return;
-    setCategorias((prev) => prev.filter((item) => item.id !== categoria.id));
-  };
+ useEffect(() => {
+   const fetchInitialData = async () => {
+     try {
+       setLoading(true);
+       setError(null);
 
-  const eliminarProveedor = (proveedor) => {
-    const confirmar = window.confirm(`¿Eliminar el proveedor "${proveedor.nombre}"?`);
-    if (!confirmar) return;
-    setProveedores((prev) => prev.filter((item) => item.id !== proveedor.id));
-  };
+       const [dataCategorias, dataProveedores, dataCount] = await Promise.all([
+         api.getCategorias(),
+         api.getProveedores(),
+         api.getTotalProductos()
+       ]);
+      
+       const transformar = (lista) => (Array.isArray(lista) ? lista : []).map(item => ({
+         id: item.id,
+         nombre: item.name || "Sin nombre",
+         abreviatura: (item.name || "??").substring(0, 2).toUpperCase(),
+         color: "#ede9fe", 
+         texto: "#6d28d9"
+       }));
+
+       setCategorias(transformar(dataCategorias));
+       setProveedores(transformar(dataProveedores));
+       setTotalProductos(dataCount.total);
+     } catch (err) {
+       console.error("Error:", err);
+       setError("Error al conectar con el servidor en el puerto 3000");
+     } finally {
+       setLoading(false);
+     }
+   };
+
+   fetchInitialData();
+ }, []);
+
+ const eliminarCategoria = async (categoria) => {
+   if (!window.confirm(`¿Eliminar "${categoria.nombre}"?`)) return;
+   try {
+       await api.apiRequest(`/category/${categoria.id}`, { method: 'DELETE' });
+       setCategorias((prev) => prev.filter((item) => item.id !== categoria.id));
+   } catch (err) { alert("No se pudo eliminar"); }
+ };
+
+ const eliminarProveedor = async (proveedor) => {
+   if (!window.confirm(`¿Eliminar "${proveedor.nombre}"?`)) return;
+   try {
+       await api.apiRequest(`/supplier/${proveedor.id}`, { method: 'DELETE' });
+       setProveedores((prev) => prev.filter((item) => item.id !== proveedor.id));
+   } catch (err) { alert("No se pudo eliminar"); }
+ };
+
+ if (loading) return <div style={{ padding: 40, textAlign: "center" }}>Cargando catálogo...</div>;
 
   return (
     <div
@@ -326,7 +371,7 @@ export default function Catalogo() {
         >
           <StatCard label="Categorías" value={categorias.length} />
           <StatCard label="Proveedores" value={proveedores.length} />
-          <StatCard label="Productos Activos" value="348" />
+          <StatCard label="Productos Activos" value={totalProductos} />
         </div>
 
         <div

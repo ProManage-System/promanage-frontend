@@ -1,4 +1,6 @@
+import { useState, useEffect } from "react"; // 1. Importamos hooks
 import { useNavigate } from "react-router-dom";
+import { api } from "../data/api";
 
 const DATA = [
   { id: 1, producto: "Laptop HP", categoria: "Electrónica", precio: 899.99, stock: 15, estado: "Activo", alerta: false },
@@ -91,6 +93,38 @@ const getStatusStyle = (estado) => {
 
 export default function GestionProductos() {
   const navigate = useNavigate();
+  
+  // 3. Estados para los datos de la API
+  const [productos, setProductos] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // 4. Cargar productos al montar el componente
+  useEffect(() => {
+    const cargarDatos = async () => {
+      try {
+        const data = await api.getProductos();
+        setProductos(data);
+      } catch (error) {
+        console.error("Error al obtener productos:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    cargarDatos();
+  }, []);
+
+  // Lógica de colores ajustada a tus nuevas propiedades
+  const getStockColor = (stock, minStock) => {
+    if (stock === 0) return "#ef4444";
+    if (stock <= minStock) return "#d97706";
+    return "#22c55e";
+  };
+
+  const getStatusStyle = (estado) => {
+    if (estado === "Activo") return { background: "#020617", color: "#ffffff" };
+    if (estado === "Agotado") return { background: "#e11d48", color: "#ffffff" };
+    return { background: "#e5e7eb", color: "#475569" };
+  };
 
   const thStyle = {
     padding: "14px 14px",
@@ -325,97 +359,35 @@ export default function GestionProductos() {
               </thead>
 
               <tbody>
-                {DATA.map((item) => (
-                  <tr key={item.id}>
-                    <td style={tdStyle(item)}>{item.id}</td>
-
-                    <td style={tdStyle(item)}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                        }}
-                      >
-                        {item.alerta && <IconWarning />}
-                        <span>{item.producto}</span>
-                      </div>
-                    </td>
-
-                    <td style={tdStyle(item)}>{item.categoria}</td>
-
-                    <td style={tdStyle(item)}>${item.precio.toFixed(2)}</td>
-
-                    <td
-                      style={{
-                        ...tdStyle(item),
-                        color: getStockColor(item.stock),
-                        fontWeight: 600,
-                      }}
-                    >
-                      {item.stock}
-                    </td>
-
-                    <td style={tdStyle(item)}>
-                      <span
-                        style={{
-                          ...getStatusStyle(item.estado),
-                          padding: "5px 10px",
-                          borderRadius: 999,
-                          fontSize: 11,
-                          fontWeight: 700,
-                          display: "inline-block",
-                          lineHeight: 1,
-                        }}
-                      >
-                        {item.estado}
-                      </span>
-                    </td>
-
-                    <td style={tdStyle(item)}>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: 8,
-                          alignItems: "center",
-                        }}
-                      >
-                        <button
-                          style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 8,
-                            border: "1px solid #e7e3dd",
-                            background: "#fff",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <IconEdit />
-                        </button>
-
-                        <button
-                          style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 8,
-                            border: "1px solid #f3d0d0",
-                            background: "#fff",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            cursor: "pointer",
-                          }}
-                        >
-                          <IconTrash />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+              {productos.map((item) => (
+                <tr key={item.id}>
+                  <td style={tdStyle(item)}>{item.id}</td>
+                  <td style={tdStyle(item)}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      {/* Alerta si el stock es menor o igual al mínimo */}
+                      {item.quantity <= item.min_stock && <IconWarning />}
+                      <span>{item.name}</span>
+                    </div>
+                  </td>
+                  <td style={tdStyle(item)}>{item.category_name}</td>
+                  <td style={tdStyle(item)}>${parseFloat(item.price_sell).toFixed(2)}</td>
+                  <td style={{ ...tdStyle(item), color: getStockColor(item.quantity, item.min_stock), fontWeight: 600 }}>
+                    {item.quantity}
+                  </td>
+                  <td style={tdStyle(item)}>
+                    <span style={{ ...getStatusStyle(item.status_name), padding: "5px 10px", borderRadius: 999, fontSize: 11, fontWeight: 700 }}>
+                      {item.status_name}
+                    </span>
+                  </td>
+                  <td style={tdStyle(item)}>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button style={{ border: "1px solid #e7e3dd", background: "#fff", cursor: "pointer", borderRadius: 8, padding: 4 }}><IconEdit /></button>
+                      <button style={{ border: "1px solid #f3d0d0", background: "#fff", cursor: "pointer", borderRadius: 8, padding: 4 }}><IconTrash /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
             </table>
           </div>
         </div>

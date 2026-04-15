@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../data/api";
 
 const NAV_ITEMS = [
   { label: "Dashboard", path: "/dashboard" },
@@ -19,14 +20,15 @@ export default function AgregarProveedor() {
   const errorNombre = tocadoNombre && !nombre.trim();
   const errorTelefono = tocadoTelefono && !telefono.trim();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setTocadoNombre(true);
-    setTocadoTelefono(true);
-
-    if (!nombre.trim() || !telefono.trim()) return;
-
-    alert(`Proveedor guardado: ${nombre}`);
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api.crearProveedor({ name: nombre }); 
+    alert("¡Guardado!");
+    navigate("/catalogo");
+  } catch (err) {
+    alert("Error al conectar con el servidor");
+  }
   };
 
   return (

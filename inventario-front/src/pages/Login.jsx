@@ -1,14 +1,33 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+// Mocks de usuarios para la simulación
+const MOCK_USERS = [
+  { email: "admin@pro.com", password: "password123" },
+  { email: "usuario@pro.com", password: "hola123" }
+];
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState(""); // Estado para manejar errores visuales
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    navigate("/dashboard");
+    setError("");
+
+    // Simulación de validación
+    const user = MOCK_USERS.find(
+      (u) => u.email === email && u.password === password
+    );
+
+    if (user) {
+      console.log("Login exitoso:", user);
+      navigate("/dashboard");
+    } else {
+      setError("Credenciales incorrectas. Intenta de nuevo");
+    }
   };
 
   const labelStyle = {
@@ -89,6 +108,7 @@ export default function Login() {
             <label style={labelStyle}>Correo electrónico</label>
             <input
               type="email"
+              required
               placeholder="tu@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -100,12 +120,25 @@ export default function Login() {
             <label style={labelStyle}>Contraseña</label>
             <input
               type="password"
+              required
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               style={inputStyle}
             />
           </div>
+
+          {/* Mensaje de error amigable */}
+          {error && (
+            <div style={{ 
+              color: "#d93025", 
+              fontSize: 11, 
+              marginBottom: 12, 
+              textAlign: "center" 
+            }}>
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"
@@ -119,11 +152,22 @@ export default function Login() {
               fontSize: 12.5,
               fontWeight: 600,
               cursor: "pointer",
+              transition: "opacity 0.2s"
             }}
+            onMouseOver={(e) => (e.target.style.opacity = "0.9")}
+            onMouseOut={(e) => (e.target.style.opacity = "1")}
           >
             Entrar
           </button>
         </form>
+        
+        <p style={{ 
+          textAlign: 'center', 
+          fontSize: 11, 
+          color: '#666', 
+          marginTop: 16 
+        }}>
+        </p>
       </div>
     </div>
   );

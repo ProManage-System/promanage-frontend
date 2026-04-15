@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../data/api";
 
 const NAV_ITEMS = [
-  { label: "Dahsboard", path: "/dashboard" },
+  { label: "Dashboard", path: "/dashboard" },
   { label: "Gestión de productos", path: "/productos" },
+  { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
   { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
@@ -16,13 +18,15 @@ export default function AgregarCategoria() {
 
   const tieneError = tocado && !nombre.trim();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setTocado(true);
-
-    if (!nombre.trim()) return;
-
-    alert(`Categoría guardada: ${nombre}`);
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api.crearCategoria({ name: nombre }); 
+    alert("¡Guardado!");
+    navigate("/catalogo");
+  } catch (err) {
+    alert("Error al conectar con el servidor");
+  }
   };
 
   return (
