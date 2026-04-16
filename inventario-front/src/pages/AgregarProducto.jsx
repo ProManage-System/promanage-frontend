@@ -6,7 +6,6 @@ const NAV_ITEMS = [
   { label: "Gestión de productos", path: "/productos" },
   { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 
@@ -110,8 +109,17 @@ export default function AgregarProducto() {
           boxSizing: "border-box",
         }}
       >
-        <div style={cardStyle}>
-          <div style={{ padding: "22px 22px 0" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "start",
+            gap: 16,
+            marginBottom: 28,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
             <h1
               style={{
                 margin: 0,
@@ -125,14 +133,18 @@ export default function AgregarProducto() {
 
             <p
               style={{
-                margin: "6px 0 18px",
+                margin: "6px 0 0",
                 fontSize: 13,
                 color: "#8e8a84",
               }}
             >
               Gestiona tu inventario de productos
             </p>
+          </div>
+        </div>
 
+        <div style={cardStyle}>
+          <div style={{ padding: "22px 22px 0" }}>
             <div style={{ position: "relative", marginBottom: 16 }}>
               <div
                 style={{
@@ -260,7 +272,7 @@ export default function AgregarProducto() {
                         fontWeight: 600,
                       }}
                     >
-                      ${item.precio.toLocaleString("es-MX", { minimumFractionDigits: 2 })}
+                      {"$" + item.precio.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </td>
 
                     <td
@@ -270,7 +282,7 @@ export default function AgregarProducto() {
                       }}
                     >
                       <button
-                        onClick={() => alert(`Agregar: ${item.nombre}`)}
+                        onClick={() => console.log(`Agregar: ${item.nombre}`)}
                         style={{
                           border: "none",
                           borderRadius: 8,

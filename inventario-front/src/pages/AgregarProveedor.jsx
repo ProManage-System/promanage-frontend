@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Modal from "../components/ui/Modal";
 
 const NAV_ITEMS = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Gestión de productos", path: "/productos" },
   { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 export default function AgregarProveedor() {
@@ -15,6 +15,11 @@ export default function AgregarProveedor() {
   const [telefono, setTelefono] = useState("");
   const [tocadoNombre, setTocadoNombre] = useState(false);
   const [tocadoTelefono, setTocadoTelefono] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalOnConfirm, setModalOnConfirm] = useState(null);
 
   const errorNombre = tocadoNombre && !nombre.trim();
   const errorTelefono = tocadoTelefono && !telefono.trim();
@@ -26,7 +31,18 @@ export default function AgregarProveedor() {
 
     if (!nombre.trim() || !telefono.trim()) return;
 
-    alert(`Proveedor guardado: ${nombre}`);
+    setModalType("success");
+    setModalTitle("Proveedor Guardado");
+    setModalMessage(`El proveedor "${nombre}" ha sido agregado correctamente.`);
+    setModalOnConfirm(() => () => {
+      setModalOpen(false);
+      setNombre("");
+      setTelefono("");
+      setTocadoNombre(false);
+      setTocadoTelefono(false);
+      navigate("/reabastecimiento");
+    });
+    setModalOpen(true);
   };
 
   return (
@@ -82,22 +98,46 @@ export default function AgregarProveedor() {
       >
         <div
           style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "start",
+            gap: 16,
+            marginBottom: 28,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 24,
+                fontWeight: 700,
+                color: "#1a1a1a",
+              }}
+            >
+              Agregar Proveedor
+            </h1>
+
+            <p
+              style={{
+                margin: "6px 0 0",
+                fontSize: 13,
+                color: "#8e8a84",
+              }}
+            >
+              Registra un nuevo proveedor para tus productos
+            </p>
+          </div>
+        </div>
+
+        <div
+          style={{
             background: "#fff",
             borderRadius: 14,
             boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
             padding: 24,
           }}
         >
-          <h1
-            style={{
-              margin: "0 0 24px",
-              fontSize: 24,
-              fontWeight: 700,
-              color: "#1a1a1a",
-            }}
-          >
-            Agregar Proveedor
-          </h1>
 
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: 18 }}>
@@ -209,6 +249,15 @@ export default function AgregarProveedor() {
           </form>
         </div>
       </div>
+
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        type={modalType}
+        title={modalTitle}
+        message={modalMessage}
+        onConfirm={modalOnConfirm}
+      />
     </div>
   );
 }

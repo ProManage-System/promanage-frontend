@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Modal from "../components/ui/Modal";
 
 const NAV_ITEMS = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Gestión de productos", path: "/productos" },
   { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 const PROVEEDORES = [
@@ -48,6 +48,11 @@ export default function Reabastecimiento() {
   const [cantidad, setCantidad] = useState("1");
   const [costo, setCosto] = useState("0.00");
   const [items, setItems] = useState([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalOnConfirm, setModalOnConfirm] = useState(null);
 
   const agregarProducto = () => {
     if (!producto || Number(cantidad) <= 0 || Number(costo) <= 0) return;
@@ -521,6 +526,30 @@ export default function Reabastecimiento() {
               </button>
 
               <button
+                onClick={() => {
+                  if (items.length === 0 || !proveedor) {
+                    setModalType("error");
+                    setModalTitle("Error");
+                    setModalMessage("Debe seleccionar un proveedor y agregar al menos un producto.");
+                    setModalOpen(true);
+                  } else {
+                    setModalType("confirm");
+                    setModalTitle("Confirmar Entrada de Compra");
+                    setModalMessage(`¿Deseas procesar la entrada de compra de ${items.length} producto(s) por un total de $${(items.reduce((acc, item) => acc + item.subtotal, 0)).toFixed(2)}?`);
+                    setModalOnConfirm(() => () => {
+                      setModalType("success");
+                      setModalTitle("Éxito");
+                      setModalMessage("La compra ha sido registrada correctamente.");
+                      setModalOnConfirm(null);
+                      setModalOpen(true);
+                      setTimeout(() => {
+                        setModalOpen(false);
+                        cancelar();
+                      }, 1500);
+                    });
+                    setModalOpen(true);
+                  }
+                }}
                 style={{
                   height: 40,
                   borderRadius: 10,
@@ -538,6 +567,15 @@ export default function Reabastecimiento() {
           </div>
         </div>
       </div>
+
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        type={modalType}
+        title={modalTitle}
+        message={modalMessage}
+        onConfirm={modalOnConfirm}
+      />
     </div>
   );
 }

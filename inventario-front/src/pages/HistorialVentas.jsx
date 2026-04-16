@@ -130,31 +130,44 @@ export default function HistorialVentas() {
       >
         <div
           style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "start",
+            gap: 16,
+            marginBottom: 28,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 24,
+                fontWeight: 700,
+                color: "#1a1a1a",
+              }}
+            >
+              Historial de Ventas
+            </h1>
+
+            <p
+              style={{
+                margin: "6px 0 0",
+                fontSize: 13,
+                color: "#8e8a84",
+              }}
+            >
+              Consulta el rendimiento de meses anteriores y tendencias de productos
+            </p>
+          </div>
+        </div>
+
+        <div
+          style={{
             background: "#f5f4f0",
             padding: "0 0 18px",
           }}
         >
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 24,
-              fontWeight: 700,
-              color: "#1a1a1a",
-            }}
-          >
-            Historico
-          </h1>
-
-          <p
-            style={{
-              margin: "6px 0 28px",
-              fontSize: 13,
-              color: "#8e8a84",
-            }}
-          >
-            Consulta el rendimiento de meses anteriores y tendencias de productos
-          </p>
-
           <div
             style={{
               display: "flex",

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Modal from "../components/ui/Modal";
 
 const NAV_ITEMS = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Gestión de productos", path: "/productos" },
   { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 
@@ -184,17 +184,26 @@ export default function Catalogo() {
   const navigate = useNavigate();
   const [categorias, setCategorias] = useState(CATEGORIAS_INICIALES);
   const [proveedores, setProveedores] = useState(PROVEEDORES_INICIALES);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalOnConfirm, setModalOnConfirm] = useState(null);
 
   const eliminarCategoria = (categoria) => {
-    const confirmar = window.confirm(`¿Eliminar la categoría "${categoria.nombre}"?`);
-    if (!confirmar) return;
-    setCategorias((prev) => prev.filter((item) => item.id !== categoria.id));
+    setModalType("confirm");
+    setModalTitle("Eliminar categoría");
+    setModalMessage(`¿Estás seguro de que quieres eliminar la categoría "${categoria.nombre}"?`);
+    setModalOnConfirm(() => () => setCategorias((prev) => prev.filter((item) => item.id !== categoria.id)));
+    setModalOpen(true);
   };
 
   const eliminarProveedor = (proveedor) => {
-    const confirmar = window.confirm(`¿Eliminar el proveedor "${proveedor.nombre}"?`);
-    if (!confirmar) return;
-    setProveedores((prev) => prev.filter((item) => item.id !== proveedor.id));
+    setModalType("confirm");
+    setModalTitle("Eliminar proveedor");
+    setModalMessage(`¿Estás seguro de que quieres eliminar el proveedor "${proveedor.nombre}"?`);
+    setModalOnConfirm(() => () => setProveedores((prev) => prev.filter((item) => item.id !== proveedor.id)));
+    setModalOpen(true);
   };
 
   return (
@@ -350,6 +359,15 @@ export default function Catalogo() {
           />
         </div>
       </div>
+
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        type={modalType}
+        title={modalTitle}
+        message={modalMessage}
+        onConfirm={modalOnConfirm}
+      />
     </div>
   );
 }

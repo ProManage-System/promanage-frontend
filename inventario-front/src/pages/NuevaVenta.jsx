@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Modal from "../components/ui/Modal";
 
 const PRODUCTOS = [
   { id: 1, nombre: "Laptop HP", precio: 899.99, stock: 15 },
@@ -15,7 +16,6 @@ const NAV_ITEMS = [
   { label: "Gestión de productos", path: "/productos" },
   { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 const IconCart = () => (
@@ -52,6 +52,11 @@ export default function NuevaVenta() {
   const navigate = useNavigate();
   const [productoSeleccionado, setProductoSeleccionado] = useState("");
   const [carrito, setCarrito] = useState([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalOnConfirm, setModalOnConfirm] = useState(null);
 
   const productoActual = PRODUCTOS.find((p) => String(p.id) === productoSeleccionado);
 
@@ -60,11 +65,32 @@ export default function NuevaVenta() {
   }, [carrito]);
 
   const agregarAlCarrito = () => {
-    if (!productoActual) return;
+    if (!productoActual) {
+      setModalType("error");
+      setModalTitle("Error");
+      setModalMessage("Selecciona un producto antes de agregarlo al carrito.");
+      setModalOpen(true);
+      return;
+    }
+
+    if (productoActual.stock === 0) {
+      setModalType("warning");
+      setModalTitle("Producto sin stock");
+      setModalMessage(`El producto "${productoActual.nombre}" no tiene stock disponible.`);
+      setModalOpen(true);
+      return;
+    }
 
     const yaExiste = carrito.find((item) => item.id === productoActual.id);
 
     if (yaExiste) {
+      if (yaExiste.cantidad >= productoActual.stock) {
+        setModalType("warning");
+        setModalTitle("Límite de stock alcanzado");
+        setModalMessage(`No puedes agregar más unidades de "${productoActual.nombre}". Stock disponible: ${productoActual.stock}.`);
+        setModalOpen(true);
+        return;
+      }
       setCarrito((prev) =>
         prev.map((item) =>
           item.id === productoActual.id
@@ -80,13 +106,27 @@ export default function NuevaVenta() {
   };
 
   const cancelarVenta = () => {
-    setCarrito([]);
-    setProductoSeleccionado("");
+    if (carrito.length === 0) return;
+    setModalType("confirm");
+    setModalTitle("Cancelar venta");
+    setModalMessage("¿Estás seguro de que quieres cancelar la venta? Se perderán todos los productos del carrito.");
+    setModalOnConfirm(() => () => {
+      setCarrito([]);
+      setProductoSeleccionado("");
+    });
+    setModalOpen(true);
   };
 
   const finalizarVenta = () => {
     if (carrito.length === 0) return;
-    alert("Venta finalizada. Después aquí se conecta al backend.");
+    // Simular venta exitosa
+    setModalType("success");
+    setModalTitle("Venta exitosa");
+    setModalMessage("La venta se ha procesado correctamente. Después aquí se conecta al backend.");
+    setModalOnConfirm(null);
+    setModalOpen(true);
+    setCarrito([]);
+    setProductoSeleccionado("");
   };
 
   const boxStyle = {
@@ -154,53 +194,39 @@ export default function NuevaVenta() {
             minHeight: 520,
           }}
         >
-          <div
-            style={{
-              ...boxStyle,
-              borderRadius: 0,
-              borderTopLeftRadius: 12,
-              borderTopRightRadius: 12,
-              padding: "12px 16px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              borderBottom: "1px solid #d8d4cd",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <IconCart />
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: 18,
-                  fontWeight: 700,
-                  color: "#1a1a1a",
-                }}
-              >
-                Nueva Venta
-              </h1>
-            </div>
-
-            <button
-              onClick={() => navigate("/historial-ventas")}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "start",
+            gap: 16,
+            marginBottom: 28,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <h1
               style={{
-                height: 32,
-                padding: "0 12px",
-                borderRadius: 8,
-                border: "1px solid #ece9e3",
-                background: "#fff",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 12.5,
-                color: "#1f1f1f",
-                cursor: "pointer",
+                margin: 0,
+                fontSize: 24,
+                fontWeight: 700,
+                color: "#1a1a1a",
               }}
             >
-              <IconHistory />
-              Ver Histórico
-            </button>
+              Nueva Venta
+            </h1>
+
+            <p
+              style={{
+                margin: "6px 0 0",
+                fontSize: 13,
+                color: "#8e8a84",
+              }}
+            >
+              Registrar productos para una nueva venta
+            </p>
           </div>
+        </div>
 
           <div
             style={{
@@ -359,9 +385,13 @@ export default function NuevaVenta() {
                           </div>
 
                           <button
-                            onClick={() =>
-                              setCarrito((prev) => prev.filter((p) => p.id !== item.id))
-                            }
+                            onClick={() => {
+                              setModalType("confirm");
+                              setModalTitle("Quitar producto");
+                              setModalMessage(`¿Quieres quitar "${item.nombre}" del carrito?`);
+                              setModalOnConfirm(() => () => setCarrito((prev) => prev.filter((p) => p.id !== item.id)));
+                              setModalOpen(true);
+                            }}
                             style={{
                               width: 28,
                               height: 28,
@@ -463,6 +493,13 @@ export default function NuevaVenta() {
           </div>
         </div>
       </div>឵
-    </div>
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        type={modalType}
+        title={modalTitle}
+        message={modalMessage}
+        onConfirm={modalOnConfirm}
+      />    </div>
   );
 }

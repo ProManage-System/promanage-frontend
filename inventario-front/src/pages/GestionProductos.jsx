@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Modal from "../components/ui/Modal";
 
 const DATA = [
   { id: 1, producto: "Laptop HP", categoria: "Electrónica", precio: 899.99, stock: 15, estado: "Activo", alerta: false },
@@ -20,7 +22,6 @@ const NAV_ITEMS = [
   { label: "Gestión de productos", path: "/productos" },
   { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 
@@ -91,6 +92,59 @@ const getStatusStyle = (estado) => {
 
 export default function GestionProductos() {
   const navigate = useNavigate();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalOnConfirm, setModalOnConfirm] = useState(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [productoEditando, setProductoEditando] = useState(null);
+  const [formData, setFormData] = useState({ producto: "", categoria: "", precio: "", stock: "", estado: "Activo" });
+
+  const abrirEditarProducto = (producto) => {
+    setProductoEditando(producto);
+    setFormData({
+      producto: producto.producto,
+      categoria: producto.categoria,
+      precio: producto.precio.toString(),
+      stock: producto.stock.toString(),
+      estado: producto.estado,
+    });
+    setEditModalOpen(true);
+  };
+
+  const guardarCambios = () => {
+    if (!formData.producto.trim() || !formData.categoria.trim() || Number(formData.precio) <= 0 || Number(formData.stock) < 0) {
+      setModalType("error");
+      setModalTitle("Error de validación");
+      setModalMessage("Por favor completa todos los campos correctamente. El precio debe ser mayor a 0.");
+      setModalOpen(true);
+      return;
+    }
+
+    setEditModalOpen(false);
+    setModalType("success");
+    setModalTitle("Producto actualizado");
+    setModalMessage(`El producto "${formData.producto}" ha sido actualizado correctamente.`);
+    setModalOnConfirm(null);
+    setModalOpen(true);
+  };
+
+  const eliminarProducto = (producto) => {
+    setModalType("confirm");
+    setModalTitle("Eliminar producto");
+    setModalMessage(`¿Estás seguro de que quieres eliminar el producto "${producto.producto}"?`);
+    setModalOnConfirm(() => () => {
+      // Simular eliminación exitosa
+      setModalType("success");
+      setModalTitle("Producto eliminado");
+      setModalMessage("El producto se ha eliminado correctamente.");
+      setModalOnConfirm(null);
+      setModalOpen(true);
+      // Aquí se removería del estado si fuera dinámico
+    });
+    setModalOpen(true);
+  };
 
   const thStyle = {
     padding: "14px 14px",
@@ -381,6 +435,7 @@ export default function GestionProductos() {
                         }}
                       >
                         <button
+                          onClick={() => abrirEditarProducto(item)}
                           style={{
                             width: 28,
                             height: 28,
@@ -397,6 +452,7 @@ export default function GestionProductos() {
                         </button>
 
                         <button
+                          onClick={() => eliminarProducto(item)}
                           style={{
                             width: 28,
                             height: 28,
@@ -420,6 +476,273 @@ export default function GestionProductos() {
           </div>
         </div>
       </div>
+
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        type={modalType}
+        title={modalTitle}
+        message={modalMessage}
+        onConfirm={modalOnConfirm}
+      />
+
+      {editModalOpen && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+            fontFamily: "'DM Sans', sans-serif",
+          }}
+          onClick={() => setEditModalOpen(false)}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 16,
+              boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+              maxWidth: 500,
+              width: "90%",
+              padding: 24,
+              border: "1px solid #e5e3db",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2
+              style={{
+                margin: "0 0 20px",
+                fontSize: 20,
+                fontWeight: 700,
+                color: "#1a1a1a",
+              }}
+            >
+              Editar Producto
+            </h2>
+
+            <div style={{ display: "grid", gap: 16 }}>
+              <div>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "#1a1a1a",
+                    marginBottom: 8,
+                  }}
+                >
+                  Nombre del Producto *
+                </label>
+                <input
+                  type="text"
+                  value={formData.producto}
+                  onChange={(e) => setFormData({ ...formData, producto: e.target.value })}
+                  style={{
+                    width: "100%",
+                    height: 40,
+                    border: "1px solid #ece9e3",
+                    borderRadius: 10,
+                    background: "#f8f7f4",
+                    padding: "0 12px",
+                    fontSize: 13,
+                    color: "#1a1a1a",
+                    outline: "none",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "#1a1a1a",
+                    marginBottom: 8,
+                  }}
+                >
+                  Categoría *
+                </label>
+                <select
+                  value={formData.categoria}
+                  onChange={(e) => setFormData({ ...formData, categoria: e.target.value })}
+                  style={{
+                    width: "100%",
+                    height: 40,
+                    border: "1px solid #ece9e3",
+                    borderRadius: 10,
+                    background: "#f8f7f4",
+                    padding: "0 12px",
+                    fontSize: 13,
+                    color: "#1a1a1a",
+                    outline: "none",
+                    boxSizing: "border-box",
+                  }}
+                >
+                  <option value="Electrónica">Electrónica</option>
+                  <option value="Ropa">Ropa</option>
+                  <option value="Alimentos">Alimentos</option>
+                  <option value="Hogar">Hogar</option>
+                  <option value="Deportes">Deportes</option>
+                </select>
+              </div>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <label
+                    style={{
+                      display: "block",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "#1a1a1a",
+                      marginBottom: 8,
+                    }}
+                  >
+                    Precio *
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={formData.precio}
+                    onChange={(e) => setFormData({ ...formData, precio: e.target.value })}
+                    style={{
+                      width: "100%",
+                      height: 40,
+                      border: "1px solid #ece9e3",
+                      borderRadius: 10,
+                      background: "#f8f7f4",
+                      padding: "0 12px",
+                      fontSize: 13,
+                      color: "#1a1a1a",
+                      outline: "none",
+                      boxSizing: "border-box",
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    style={{
+                      display: "block",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "#1a1a1a",
+                      marginBottom: 8,
+                    }}
+                  >
+                    Stock *
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.stock}
+                    onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                    style={{
+                      width: "100%",
+                      height: 40,
+                      border: "1px solid #ece9e3",
+                      borderRadius: 10,
+                      background: "#f8f7f4",
+                      padding: "0 12px",
+                      fontSize: 13,
+                      color: "#1a1a1a",
+                      outline: "none",
+                      boxSizing: "border-box",
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "#1a1a1a",
+                    marginBottom: 8,
+                  }}
+                >
+                  Estado *
+                </label>
+                <select
+                  value={formData.estado}
+                  onChange={(e) => setFormData({ ...formData, estado: e.target.value })}
+                  style={{
+                    width: "100%",
+                    height: 40,
+                    border: "1px solid #ece9e3",
+                    borderRadius: 10,
+                    background: "#f8f7f4",
+                    padding: "0 12px",
+                    fontSize: 13,
+                    color: "#1a1a1a",
+                    outline: "none",
+                    boxSizing: "border-box",
+                  }}
+                >
+                  <option value="Activo">Activo</option>
+                  <option value="Inactivo">Inactivo</option>
+                  <option value="Descontinuado">Descontinuado</option>
+                </select>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                gap: 12,
+                marginTop: 24,
+              }}
+            >
+              <button
+                onClick={() => setEditModalOpen(false)}
+                style={{
+                  flex: 1,
+                  height: 40,
+                  border: "1px solid #ece9e3",
+                  borderRadius: 10,
+                  background: "#fff",
+                  color: "#666",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={guardarCambios}
+                style={{
+                  flex: 1,
+                  height: 40,
+                  border: "none",
+                  borderRadius: 10,
+                  background: "#2563eb",
+                  color: "#fff",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Guardar Cambios
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

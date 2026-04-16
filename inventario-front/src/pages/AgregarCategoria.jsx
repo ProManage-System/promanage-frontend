@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Modal from "../components/ui/Modal";
 
 const NAV_ITEMS = [
   { label: "Dahsboard", path: "/dashboard" },
   { label: "Gestión de productos", path: "/productos" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 
@@ -13,6 +13,11 @@ export default function AgregarCategoria() {
   const navigate = useNavigate();
   const [nombre, setNombre] = useState("");
   const [tocado, setTocado] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalOnConfirm, setModalOnConfirm] = useState(null);
 
   const tieneError = tocado && !nombre.trim();
 
@@ -22,7 +27,16 @@ export default function AgregarCategoria() {
 
     if (!nombre.trim()) return;
 
-    alert(`Categoría guardada: ${nombre}`);
+    setModalType("success");
+    setModalTitle("Categoría Guardada");
+    setModalMessage(`La categoría "${nombre}" ha sido agregada correctamente.`);
+    setModalOnConfirm(() => () => {
+      setModalOpen(false);
+      setNombre("");
+      setTocado(false);
+      navigate("/productos");
+    });
+    setModalOpen(true);
   };
 
   return (
@@ -78,22 +92,46 @@ export default function AgregarCategoria() {
       >
         <div
           style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "start",
+            gap: 16,
+            marginBottom: 28,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 24,
+                fontWeight: 700,
+                color: "#1a1a1a",
+              }}
+            >
+              Agregar Categoría
+            </h1>
+
+            <p
+              style={{
+                margin: "6px 0 0",
+                fontSize: 13,
+                color: "#8e8a84",
+              }}
+            >
+              Crea una nueva categoría para organizar tus productos
+            </p>
+          </div>
+        </div>
+
+        <div
+          style={{
             background: "#fff",
             borderRadius: 14,
             boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
             padding: 24,
           }}
         >
-          <h1
-            style={{
-              margin: "0 0 24px",
-              fontSize: 24,
-              fontWeight: 700,
-              color: "#1a1a1a",
-            }}
-          >
-            Agregar categoria
-          </h1>
 
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: 18 }}>
@@ -160,6 +198,15 @@ export default function AgregarCategoria() {
           </form>
         </div>
       </div>
+
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        type={modalType}
+        title={modalTitle}
+        message={modalMessage}
+        onConfirm={modalOnConfirm}
+      />
     </div>
   );
 }

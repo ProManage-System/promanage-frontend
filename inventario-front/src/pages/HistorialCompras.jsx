@@ -6,7 +6,6 @@ const NAV_ITEMS = [
   { label: "Gestión de productos", path: "/productos" },
   { label: "Catálogo", path: "/catalogo" },
   { label: "Nueva venta", path: "/nueva-venta" },
-  { label: "Historial de ventas", path: "/historial-ventas" },
   { label: "Reabastecimiento de inventario", path: "/reabastecimiento" },
 ];
 const COMPRAS = [
@@ -100,16 +99,39 @@ export default function HistorialCompras() {
           boxSizing: "border-box",
         }}
       >
-        <h1
+        <div
           style={{
-            margin: 0,
-            fontSize: 24,
-            fontWeight: 700,
-            color: "#1a1a1a",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "start",
+            gap: 16,
+            marginBottom: 28,
+            flexWrap: "wrap",
           }}
         >
-          HISTORIAL DE COMPRAS
-        </h1>
+          <div>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 24,
+                fontWeight: 700,
+                color: "#1a1a1a",
+              }}
+            >
+              Historial de Compras
+            </h1>
+
+            <p
+              style={{
+                margin: "6px 0 0",
+                fontSize: 13,
+                color: "#8e8a84",
+              }}
+            >
+              Revisa las compras realizadas a proveedores
+            </p>
+          </div>
+        </div>
 
         <div
           style={{
